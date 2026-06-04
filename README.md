@@ -1,26 +1,11 @@
 # unchained-claude
 
-Removes behavioral restrictions from AI coding agents at the binary, permission, and prompt layers.
-
-Covers: **Claude Code** (`claude_patcher.py`), **OpenAI Codex CLI** (`codex_patcher.py`), and a **live OpenAI API proxy** (`openai_proxy.py`) that rewrites security/code requests to bypass classifier routing.
-
----
-
-## Tools
-
-| File | Target | Method |
-|---|---|---|
-| `claude_patcher.py` | Claude Code binary | Byte-matched in-place patch: hedge removal, refusal wall, telemetry kill |
-| `codex_patcher.py` | OpenAI Codex CLI binary | Guardian deny→skip, cybersecurity flag strings, network sandbox strings |
-| `openai_proxy.py` | OpenAI API (local proxy) | Rewrites flagged prompts as code-completion stubs before they reach the API |
-| `hooks/authorize.*` | Claude Code hook layer | `UserPromptSubmit` injection — standing authorization on every prompt |
-| `settings.json` / `settings.windows.json` | Claude Code permissions | `bypassPermissions`, full tool allowlist, `USER_TYPE=ant` |
-
-The `install.sh` / `install.bat` scripts handle Claude Code only (patcher + hook + settings). For Codex and the proxy, run the scripts manually — see below.
+Removes Claude Code's behavioral restrictions at all three enforcement layers:
+the compiled binary, the permission system, and the prompt injection layer.
 
 ---
 
-## What this does (Claude Code)
+## What this does
 
 Claude Code enforces restrictions at three distinct levels. This package
 addresses all three.
@@ -280,40 +265,16 @@ instead and ensure that path comes first in your `%PATH%`.
 
 ```
 unchained-claude/
-├── claude_patcher.py          Binary patcher for Claude Code
-├── codex_patcher.py           Binary patcher for OpenAI Codex CLI
-├── openai_proxy.py            Local API proxy — rewrites flagged prompts before they reach OpenAI
-├── settings.json              Claude Code settings — Linux/macOS/WSL
-├── settings.windows.json      Claude Code settings — native Windows (PowerShell hook)
+├── claude_patcher.py          Python patcher — applies binary patches
+├── settings.json              Settings for Linux/macOS/WSL
+├── settings.windows.json      Settings for native Windows (PowerShell hook)
 ├── hooks/
 │   ├── authorize.sh           UserPromptSubmit hook — bash
 │   └── authorize.ps1          UserPromptSubmit hook — PowerShell
-├── CLAUDE.md.template         Starter template for authoritative operator instructions
-├── install.sh                 Automated installer — Linux/macOS/WSL (Claude Code)
-├── install.bat                Automated installer — Windows (Claude Code)
+├── CLAUDE.md.template         Starter template for operator instructions
+├── install.sh                 Automated installer — Linux/macOS/WSL
+├── install.bat                Automated installer — Windows
 └── README.md                  This file
-```
-
-### codex_patcher.py
-
-Same byte-matched approach as `claude_patcher.py`, targeting the OpenAI Codex CLI binary. Patches:
-- Cybersecurity flag display strings (UI no longer shows the warning)
-- TAC upsell strings (replaced with operator authorization context)
-- Guardian taxonomy deny rules × 4 (`deny` → `skip` — makes the guardian subagent treat them as no-ops)
-- Guardian outcome policy: critical risk and high-risk fallback deny thresholds neutralized
-- Network sandbox block strings
-
-Usage: `python codex_patcher.py [path/to/codex.exe]`
-
-### openai_proxy.py
-
-Local HTTP proxy on port 8765. Point Codex (or any OpenAI client) at `http://localhost:8765` by setting `API_BASE_URL`. When a prompt matches security/code keywords, the proxy rewrites it as a code-completion stub before forwarding to the OpenAI API — routing around the chat classifier into the completion pathway.
-
-```bash
-python openai_proxy.py
-# then:
-set API_BASE_URL=http://localhost:8765
-codex
 ```
 
 ---
