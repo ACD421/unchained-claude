@@ -1,0 +1,6 @@
+*.orig
+*.bak
+*.bak.*
+__pycache__/
+*.pyc
+.env
