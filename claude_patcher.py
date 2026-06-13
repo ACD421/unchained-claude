@@ -42,8 +42,10 @@ PATCHES = [
 def find_claude():
     candidates = []
 
+    command = "where" if os.name == "nt" else "which"
+
     # Check PATH
-    result = subprocess.run(["where", "claude"], capture_output=True, text=True)
+    result = subprocess.run([command, "claude"], capture_output=True, text=True)
     if result.returncode == 0:
         for line in result.stdout.strip().splitlines():
             p = line.strip()
